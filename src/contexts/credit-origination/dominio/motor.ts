@@ -55,10 +55,12 @@ export function liquidarFinDeMes(a: {
   hora?: string; horaCorte?: string;
 }): Liquidacion {
   const c = resolverCiclo(a.fechaCompra, a.diaCorte, a.diaPago, a.hora, a.horaCorte);
-  const interesComp = r2(a.capital.mul(a.tedComp.plus(1).pow(c.dias).minus(1)));
-  const montoVencido = r2(a.capital.plus(interesComp));
   const diasMora = a.fechaRealPago.getTime() > c.vencimiento.getTime() ? diasEntre(c.vencimiento, a.fechaRealPago) : 0;
-  const interesMora = diasMora === 0 ? CERO : r2(montoVencido.mul(a.tedMora.plus(1).pow(diasMora).minus(1)));
+  // El compensatorio corre desde la compra hasta el pago real (no se congela al vencimiento).
+  const interesComp = r2(a.capital.mul(a.tedComp.plus(1).pow(c.dias + diasMora).minus(1)));
+  const montoVencido = r2(a.capital.plus(interesComp));
+  // La mora se calcula solo sobre el capital adeudado, por los días de atraso.
+  const interesMora = diasMora === 0 ? CERO : r2(a.capital.mul(a.tedMora.plus(1).pow(diasMora).minus(1)));
   return { ciclo: c.ciclo, vencimiento: c.vencimiento, dias: c.dias, interesComp, montoVencido, diasMora, interesMora, deudaTotal: r2(montoVencido.plus(interesMora)) };
 }
 

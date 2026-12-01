@@ -28,8 +28,16 @@ export function liquidarObligaciones(d: ConObligaciones, c: ClienteDeCobranza, p
         .sort((a, b) => `${a.fechaCompra}T${a.hora}:${a.id}`.localeCompare(`${b.fechaCompra}T${b.hora}:${b.id}`)).map(o => {
         exigir(fechaReal >= o.fechaCompra, 'La fecha de pago no puede ser anterior a la compra.');
         const diasMora = Math.max(0, diasEntre(parseFecha(o.vencimiento), parseFecha(fechaReal)));
-        const mora = r2(D(o.capital).plus(o.comp).mul(D(1).plus(o.tedMora).pow(diasMora).minus(1)));
-        return { ...o, mora: mora.toFixed(2), total: D(o.capital).plus(o.comp).plus(mora).toFixed(2), dias: diasEntre(parseFecha(o.fechaCompra), parseFecha(o.vencimiento)), diasMora };
+        const dias = diasEntre(parseFecha(o.fechaCompra), parseFecha(o.vencimiento));
+        // Con atraso, el compensatorio sigue corriendo hasta el pago real: a fin de mes se recalcula desde la compra,
+        // en cuotas se suma el compensatorio del capital de la cuota por los días de atraso.
+        const ted = D(o.tedComp ?? 0);
+        const comp = diasMora === 0 || ted.eq(0) ? D(o.comp) : o.cuota
+            ? r2(D(o.comp).plus(D(o.capital).mul(ted.plus(1).pow(diasMora).minus(1))))
+            : r2(D(o.capital).mul(ted.plus(1).pow(dias + diasMora).minus(1)));
+        // La mora se calcula solo sobre el capital adeudado.
+        const mora = r2(D(o.capital).mul(D(1).plus(o.tedMora).pow(diasMora).minus(1)));
+        return { ...o, comp: comp.toFixed(2), mora: mora.toFixed(2), total: D(o.capital).plus(comp).plus(mora).toFixed(2), dias, diasMora };
     });
     const sum = (f: 'capital' | 'comp' | 'mora') => lineas.reduce((a, l) => a.plus(l[f]), D(0));
     const capital = sum('capital'), comp = sum('comp'), mora = sum('mora');

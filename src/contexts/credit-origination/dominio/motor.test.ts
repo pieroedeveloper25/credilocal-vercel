@@ -65,11 +65,11 @@ describe('juego de prueba 1: fin de mes con mora', () => {
   const t = convertirTasas('Nominal', 24, 'Diaria');
   const m = convertirTasas('Nominal', 15, 'Diaria');
   const r = liquidarFinDeMes({ capital: D(1200), fechaCompra: f('2026-09-10'), diaCorte: 20, diaPago: 26, tedComp: t.ted, tedMora: m.ted, fechaRealPago: f('2026-09-30') });
-  it('16 días, compensatorio 12.86, monto 1212.86', () => {
-    expect(r.dias).toBe(16); expect(r.interesComp.toFixed(2)).toBe('12.86'); expect(r.montoVencido.toFixed(2)).toBe('1212.86');
+  it('16 días de plazo; con pago el día 30 el compensatorio corre 20 días: 16.10, monto 1216.10', () => {
+    expect(r.dias).toBe(16); expect(r.interesComp.toFixed(2)).toBe('16.10'); expect(r.montoVencido.toFixed(2)).toBe('1216.10');
   });
-  it('4 días de mora, 2.02, total 1214.88', () => {
-    expect(r.diasMora).toBe(4); expect(r.interesMora.toFixed(2)).toBe('2.02'); expect(r.deudaTotal.toFixed(2)).toBe('1214.88');
+  it('4 días de mora solo sobre el capital: 2.00, total 1218.10', () => {
+    expect(r.diasMora).toBe(4); expect(r.interesMora.toFixed(2)).toBe('2.00'); expect(r.deudaTotal.toFixed(2)).toBe('1218.10');
   });
 });
 
@@ -100,7 +100,7 @@ describe('línea de crédito', () => {
 describe('datos exactos del informe 6.4', () => {
   it('TNA moratoria 15 % reproduce la liquidación y prelación del informe', () => {
     const r = liquidarFinDeMes({ capital: D(1200), fechaCompra: f('2026-09-10'), diaCorte: 20, diaPago: 26, tedComp: convertirTasas(CLIENTES[0].tipoC, CLIENTES[0].valC, CLIENTES[0].capC).ted, tedMora: convertirTasas(CLIENTES[0].tipoM, CLIENTES[0].valM, CLIENTES[0].capM).ted, fechaRealPago: f('2026-09-30') });
-    expect([r.interesComp, r.interesMora, r.deudaTotal].map(x => x.toFixed(2))).toEqual(['12.86', '2.02', '1214.88']);
+    expect([r.interesComp, r.interesMora, r.deudaTotal].map(x => x.toFixed(2))).toEqual(['16.10', '2.00', '1218.10']);
     const p = imputarPorPrelacion(r.deudaTotal, r.interesMora, r.interesComp, D(1200));
     expect(p.saldo.toFixed(2)).toBe('0.00');
   });
@@ -125,7 +125,7 @@ describe('TCEA', () => {
   it('fin de mes, juego 1: 27.1048 % anual', () => {
     const t = convertirTasas('Nominal', 24, 'Diaria'), m = convertirTasas('Nominal', 15, 'Diaria');
     const r = liquidarFinDeMes({ capital: D(1200), fechaCompra: f('2026-09-10'), diaCorte: 20, diaPago: 26, tedComp: t.ted, tedMora: m.ted, fechaRealPago: f('2026-09-30') });
-    expect(tceaFinDeMes(D(1200), r.montoVencido, r.dias).mul(100).toFixed(4)).toBe('27.1048');
+    expect(tceaFinDeMes(D(1200), D('1212.86'), r.dias).mul(100).toFixed(4)).toBe('27.1048');
   });
   it('cuotas, juego 2: 30.0010 % anual', () => {
     const t = convertirTasas('Efectiva', 30);

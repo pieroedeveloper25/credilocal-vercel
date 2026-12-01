@@ -68,14 +68,14 @@ describe('integración de los cinco algoritmos',()=>{
  it('persiste las tasas pactadas y reproduce la venta de 1200 con mora',()=>{
   const d=datos();const v=comprar(d);d.clientes[0].valC='90';d.clientes[0].valM='99';
   const l=liquidarObligaciones(d,d.clientes[0],'2026-09','2026-09-30');
-  expect([l.capital,l.comp,l.mora,l.total].map(x=>x.toFixed(2))).toEqual(['1200.00','12.86','2.02','1214.88']);
+  expect([l.capital,l.comp,l.mora,l.total].map(x=>x.toFixed(2))).toEqual(['1200.00','16.10','2.00','1218.10']);
   expect(v.condiciones!.valC).toBe('24');
   expect(()=>registrarCobranza(d,1,{clienteId:50,periodo:'2026-09',fecha:'2026-09-30',abono:'1214.87'})).toThrow('toda la deuda');
   expect(d.pagos).toHaveLength(0);expect(d.obligaciones![0].pagada).toBeUndefined();
-  const p=registrarCobranza(d,1,{clienteId:50,periodo:'2026-09',fecha:'2026-09-30',abono:'1214.88'});
-  expect([p.mora,p.comp,p.capital]).toEqual(['2.02','12.86','1200.00']);expect(p.detalles).toHaveLength(1);
+  const p=registrarCobranza(d,1,{clienteId:50,periodo:'2026-09',fecha:'2026-09-30',abono:'1218.10'});
+  expect([p.mora,p.comp,p.capital]).toEqual(['2.00','16.10','1200.00']);expect(p.detalles).toHaveLength(1);
   expect(deudaLinea(d,d.clientes[0]).toString()).toBe('0');
-  expect(()=>registrarCobranza(d,1,{clienteId:50,periodo:'2026-09',fecha:'2026-09-30',abono:'1214.88'})).toThrow('No existen');
+  expect(()=>registrarCobranza(d,1,{clienteId:50,periodo:'2026-09',fecha:'2026-09-30',abono:'1218.10'})).toThrow('No existen');
  });
  it('cobra las tres cuotas con las cifras del informe y libera toda la línea al terminar',()=>{
   const c=cliente();c.tipoC='Efectiva';c.valC='30';const d=datos(c);const v=comprar(d,'Cuotas','2026-09-15');
@@ -140,9 +140,9 @@ describe('integración de los cinco algoritmos',()=>{
  });
  it('la serialización conserva cuotas y pagos, y los listados muestran las deudas al corte',()=>{
   const d=datos();comprar(d);emitirCortesPendientes(d,'2026-09-20T18:00');
-  registrarCobranza(d,1,{clienteId:50,periodo:'2026-09',fecha:'2026-09-30',abono:'1214.88'});
+  registrarCobranza(d,1,{clienteId:50,periodo:'2026-09',fecha:'2026-09-30',abono:'1218.10'});
   const restored=normalizarFinanzas(JSON.parse(JSON.stringify(d)));
-  expect(restored.pagos[0].detalles![0].mora).toBe('2.02');
+  expect(restored.pagos[0].detalles![0].mora).toBe('2.00');
   expect(emitirCorte(restored,1,50,'2026-09','2026-10-01T12:00').total).toBe('1212.86');
   expect(liquidarObligaciones(restored,restored.clientes[0],'2026-09','2026-09-30').total.toString()).toBe('0');
  });
