@@ -5,7 +5,7 @@ import type { Cliente } from '../../../src/contexts/customer-management/dominio/
 import type { Producto } from '../../../src/contexts/product-catalog/dominio/modelos';
 export const CLIENTES: Cliente[] = [
     { id: 0, nombre: 'Taller Mecánico San Cristóbal E.I.R.L.', tipoDoc: 'RUC', doc: '20601234567', limite: '5000', deuda: '0', diaCorte: 20, diaPago: 26, plazo: 6, moneda: 'PEN', tipoC: 'Nominal', valC: '24', capC: 'Diaria', tipoM: 'Nominal', valM: '15', capM: 'Diaria' },
-    { id: 1, nombre: 'Transportes & Servicios Integrales SAC', tipoDoc: 'RUC', doc: '20551122334', limite: '10000', deuda: '0', diaCorte: 20, diaPago: 26, plazo: 6, moneda: 'PEN', tipoC: 'Efectiva', valC: '30', capC: 'Diaria', tipoM: 'Nominal', valM: '36', capM: 'Diaria' },
+    { id: 1, nombre: 'Transportes & Servicios Integrales SAC', tipoDoc: 'RUC', doc: '20551122334', limite: '10000', deuda: '0', diaCorte: 20, diaPago: 26, plazo: 6, moneda: 'PEN', tipoC: 'Efectiva', valC: '30', capC: 'Diaria', tipoM: 'Nominal', valM: '15', capM: 'Diaria' },
     { id: 2, nombre: 'Autopartes Rímac', tipoDoc: 'DNI', doc: '42817350', limite: '3000', deuda: '2480', diaCorte: 15, diaPago: 25, plazo: 3, moneda: 'PEN', tipoC: 'Efectiva', valC: '28', capC: 'Diaria', tipoM: 'Efectiva', valM: '40', capM: 'Diaria' },
 ];
 /** Compras a fin de mes de septiembre 2026 (antes del corte de cada cliente). */
